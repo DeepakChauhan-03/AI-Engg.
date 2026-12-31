@@ -1,9 +1,11 @@
 import express from 'express'
+import cors from 'cors'
 import dotenv from 'dotenv'
 dotenv.config();
 
 import {ChatGoogleGenerativeAI} from '@langchain/google-genai'
 const app = express();
+app.use(cors());
 
 app.use(express.json());
 
@@ -15,7 +17,7 @@ const llm = new ChatGoogleGenerativeAI({
 })
 
 app.post("/ai",async(req,res)=>{
-    const {input} = req.body;
+    const {prompt} = req.body;
     // const response = await llm.invoke(input); method 1
     const response = await llm.invoke([
         {
@@ -24,11 +26,11 @@ app.post("/ai",async(req,res)=>{
         },
         {
             role:"human",
-            content:input
+            content:prompt
         }
     ])
     return res.status(200).json({
-        "ai response":response.content
+        reply:response.content
     })
 })
 
